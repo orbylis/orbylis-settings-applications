@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- What oculus-settings-daemon installs, as far as the graphics settings go -->
+<!-- What orbylis-settings-daemon installs, as far as the graphics settings go -->
 <schemalist>
-  <schema id="io.elementary.settings-daemon.graphics" path="/io/elementary/settings-daemon/graphics/">
+  <schema id="org.orbylis.settings-daemon.graphics" path="/org/orbylis/settings-daemon/graphics/">
     <key name="app-gpu" type="a{s(ss)}">
       <default>{}</default>
     </key>
   </schema>
   <!-- What Software installs, as far as hidden apps go -->
-  <schema id="io.elementary.appcenter.settings" path="/io/elementary/appcenter/settings/">
+  <schema id="org.orbylis.appcenter.settings" path="/org/orbylis/appcenter/settings/">
     <key name="hidden-apps" type="as">
       <default>[]</default>
     </key>

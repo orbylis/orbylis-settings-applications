@@ -54,7 +54,7 @@ public class Permissions.Backend.AppManager : GLib.Object {
         }
     }
 
-    // oculus-settings-daemon makes a launcher for each Steam and Lutris game; Lutris also makes its own shortcuts
+    // orbylis-settings-daemon makes a launcher for each Steam and Lutris game; Lutris also makes its own shortcuts
     private void get_game_launchers () {
         foreach (unowned var info in AppInfo.get_all ()) {
             var launcher = info as DesktopAppInfo;
@@ -63,7 +63,7 @@ public class Permissions.Backend.AppManager : GLib.Object {
                 continue;
             }
 
-            if (!desktop_id.has_prefix ("com.oculusdesktop.steamgame.") && !desktop_id.has_prefix ("net.lutris.")) {
+            if (!desktop_id.has_prefix ("org.orbylis.steamgame.") && !desktop_id.has_prefix ("net.lutris.")) {
                 continue;
             }
 

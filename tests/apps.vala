@@ -176,7 +176,7 @@ void test_refused_permission () {
     open_app ("org.example.Beta");
     Common.spin_until (() => permission ("Background Activity") != null);
     assert_null (permission ("Wallpaper"));
-    Test.expect_message ("com.oculusdesktop.settings.applications", LogLevelFlags.LEVEL_CRITICAL, "*read only*");
+    Test.expect_message ("org.orbylis.settings.applications", LogLevelFlags.LEVEL_CRITICAL, "*read only*");
     permission ("Background Activity").active = true;
 
     Granite.MessageDialog? dialog = null;
@@ -262,7 +262,7 @@ void tear_down_page (void* fixture) {
     plug = null;
     services.store.clear ();
     FileUtils.remove (Common.root + "/flatpak-user/overrides/org.example.Alpha");
-    new Settings ("io.elementary.settings-daemon.graphics").reset ("app-gpu");
+    new Settings ("org.orbylis.settings-daemon.graphics").reset ("app-gpu");
 }
 
 int main (string[] args) {
@@ -305,7 +305,7 @@ int main (string[] args) {
     }
     Granite.init ();
     // Messages are shown over the application's window
-    var application = new Gtk.Application ("com.oculusdesktop.AppsTest", ApplicationFlags.NON_UNIQUE);
+    var application = new Gtk.Application ("org.orbylis.AppsTest", ApplicationFlags.NON_UNIQUE);
     try {
         application.register ();
     } catch (Error e) {

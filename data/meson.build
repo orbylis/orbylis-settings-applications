@@ -6,7 +6,7 @@ gresource = gnome.compile_resources(
 
 i18n.merge_file(
     input: 'applications.metainfo.xml.in',
-    output: 'com.oculusdesktop.settings.applications.metainfo.xml',
+    output: 'org.orbylis.settings.applications.metainfo.xml',
     po_dir: join_paths(meson.project_source_root (), 'po', 'extra'),
     install_dir: join_paths(datadir, 'metainfo'),
     install: true
@@ -18,11 +18,11 @@ foreach i : icon_sizes
     install_data(
         join_paths('icons', i + '.svg'),
         install_dir: get_option('datadir') / 'icons' / 'hicolor' / i + 'x' + i / 'apps',
-        rename: 'com.oculusdesktop.settings.applications.svg'
+        rename: 'org.orbylis.settings.applications.svg'
     )
     install_data(
         join_paths('icons', i + '.svg'),
         install_dir: get_option('datadir') / 'icons' / 'hicolor' / i + 'x' + i + '@2' / 'apps',
-        rename: 'com.oculusdesktop.settings.applications.svg'
+        rename: 'org.orbylis.settings.applications.svg'
     )
 endforeach

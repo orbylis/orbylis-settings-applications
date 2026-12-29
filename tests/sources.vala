@@ -105,7 +105,7 @@ string text_of (Gtk.Widget from) {
 }
 
 void test_listing () {
-    assert_true (has_source ("Oculus Apps"));
+    assert_true (has_source ("Orbylis Apps"));
     assert_true (has_source ("Fedora Flatpaks"));
     assert_true (has_source ("Flathub (filtered)"));
     assert_true (has_source ("Flathub (all apps)"));
@@ -113,7 +113,7 @@ void test_listing () {
     // No definition and not configured: not offered
     assert_false (has_source ("FlatPark"));
 
-    assert_true (toggle ("Oculus Apps").active);
+    assert_true (toggle ("Orbylis Apps").active);
     assert_true (toggle ("Fedora Flatpaks").active);
     assert_true (toggle ("Extra Apps").active);
     assert_false (toggle ("Flathub (filtered)").active);
@@ -147,8 +147,8 @@ void test_flathub () {
 
 void test_disable_and_enable () {
     // The image's own source and the person's are only disabled
-    string[] titles = { "Oculus Apps", "Extra Apps" };
-    string[] names = { "oculus", "extra" };
+    string[] titles = { "Orbylis Apps", "Extra Apps" };
+    string[] names = { "orbylis", "extra" };
     for (int i = 0; i < titles.length; i++) {
         toggle (titles[i]).active = false;
         wait_for (titles[i]);
@@ -160,7 +160,7 @@ void test_disable_and_enable () {
     }
     assert_cmpstr (installed (), CompareOperator.EQ,
                    "org.example.Alpha@fedora,org.example.Only@extra,org.example.Platform@fedora,"
-                   + "org.example.Sdk@extra,org.example.Uses@oculus,org.example.Zed@extra");
+                   + "org.example.Sdk@extra,org.example.Uses@orbylis,org.example.Zed@extra");
 }
 
 void test_turn_off_with_apps () {
@@ -172,7 +172,7 @@ void test_turn_off_with_apps () {
     var text = text_of (dialog.custom_bin);
     assert_true ("org.example.Alpha" in text);
     // The runtime that another source's app needs is moved to a source that has it
-    assert_true ("will be moved to Oculus Apps" in text);
+    assert_true ("will be moved to Orbylis Apps" in text);
 
     // Saying no changes nothing
     dialog.response (Gtk.ResponseType.CANCEL);
@@ -185,8 +185,8 @@ void test_turn_off_with_apps () {
     Common.spin_until (() => remote ("fedora") == null && toggle ("Fedora Flatpaks").sensitive);
     assert_false (toggle ("Fedora Flatpaks").active);
     assert_cmpstr (installed (), CompareOperator.EQ,
-                   "org.example.Only@extra,org.example.Platform@oculus,"
-                   + "org.example.Sdk@extra,org.example.Uses@oculus,org.example.Zed@extra");
+                   "org.example.Only@extra,org.example.Platform@orbylis,"
+                   + "org.example.Sdk@extra,org.example.Uses@orbylis,org.example.Zed@extra");
 }
 
 void test_delete_source () {
@@ -213,7 +213,7 @@ void test_delete_source () {
 void test_failure () {
     // A definition that cannot be read as one
     Common.put (SoftwareSources.Plug.definitions_dir + "/flathub.flatpakrepo", "not a repository file");
-    Test.expect_message ("com.oculusdesktop.settings.applications", LogLevelFlags.LEVEL_WARNING, "*Couldn't change flathub:*");
+    Test.expect_message ("org.orbylis.settings.applications", LogLevelFlags.LEVEL_WARNING, "*Couldn't change flathub:*");
     toggle ("Flathub (filtered)").active = true;
     wait_for ("Flathub (filtered)");
     Test.assert_expected_messages ();
@@ -223,7 +223,7 @@ void test_failure () {
 }
 
 void test_hidden_apps () {
-    var settings = new Settings ("io.elementary.appcenter.settings");
+    var settings = new Settings ("org.orbylis.appcenter.settings");
     var heading = (Granite.HeaderLabel) null;
     foreach (var widget in Common.find (page, typeof (Granite.HeaderLabel))) {
         if (((Granite.HeaderLabel) widget).label == "Hidden Apps") {
@@ -265,10 +265,10 @@ void tear_down_page (void* fixture) {
     window.destroy ();
     window = null;
     page = null;
-    new Settings ("io.elementary.appcenter.settings").reset ("hidden-apps");
+    new Settings ("org.orbylis.appcenter.settings").reset ("hidden-apps");
     try {
         Process.spawn_sync (null, { "rm", "-rf", Common.root + "/flatpak-system", Common.root + "/flatpak-cache",
-                                    Common.root + "/build", Common.root + "/repo-oculus",
+                                    Common.root + "/build", Common.root + "/repo-orbylis",
                                     Common.root + "/repo-fedora", Common.root + "/repo-extra" },
                             null, SpawnFlags.SEARCH_PATH, null);
     } catch (Error e) {
@@ -277,24 +277,24 @@ void tear_down_page (void* fixture) {
 }
 
 void make_installation () {
-    var oculus = Common.root + "/repo-oculus";
+    var orbylis = Common.root + "/repo-orbylis";
     var fedora = Common.root + "/repo-fedora";
     var extra = Common.root + "/repo-extra";
-    Fixtures.export (oculus, "org.example.Platform", true);
+    Fixtures.export (orbylis, "org.example.Platform", true);
     // An app of the image's source that needs what only the extra source has
-    Fixtures.export (oculus, "org.example.Uses", false, "sdk=org.example.Sdk/%s/1\n".printf (Flatpak.get_default_arch ()));
+    Fixtures.export (orbylis, "org.example.Uses", false, "sdk=org.example.Sdk/%s/1\n".printf (Flatpak.get_default_arch ()));
     Fixtures.export (fedora, "org.example.Platform", true);
     Fixtures.export (fedora, "org.example.Alpha", false);
     Fixtures.export (extra, "org.example.Sdk", true);
     Fixtures.export (extra, "org.example.Only", false);
     Fixtures.export (extra, "org.example.Zed", true);
 
-    add_remote ("oculus", "Oculus Apps", oculus);
+    add_remote ("orbylis", "Orbylis Apps", orbylis);
     add_remote ("fedora", "Fedora Flatpaks", fedora);
     add_remote ("extra", "Extra Apps", extra);
     install ("fedora", "org.example.Platform");
     install ("fedora", "org.example.Alpha");
-    install ("oculus", "org.example.Uses");
+    install ("orbylis", "org.example.Uses");
     install ("extra", "org.example.Sdk");
     install ("extra", "org.example.Only");
     install ("extra", "org.example.Zed");
@@ -332,7 +332,7 @@ int main (string[] args) {
         return 77;
     }
     Granite.init ();
-    var application = new Gtk.Application ("com.oculusdesktop.SourcesTest", ApplicationFlags.NON_UNIQUE);
+    var application = new Gtk.Application ("org.orbylis.SourcesTest", ApplicationFlags.NON_UNIQUE);
     try {
         application.register ();
     } catch (Error e) {

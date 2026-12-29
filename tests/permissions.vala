@@ -20,7 +20,7 @@ void test_gpu_choices () {
 
     // Going back to the default drops that app's entry and no other
     gpu.set_choices ("a.b", "default", "default");
-    var settings = new Settings ("io.elementary.settings-daemon.graphics");
+    var settings = new Settings ("org.orbylis.settings-daemon.graphics");
     assert_cmpuint ((uint) settings.get_value ("app-gpu").n_children (), CompareOperator.EQ, 1);
     assert_cmpstr (gpu.get_choices ("c.d")[0], CompareOperator.EQ, "integrated");
 }
@@ -60,7 +60,7 @@ void test_no_gpu_choice () {
 }
 
 void set_up_choices (void* fixture) {
-    new Settings ("io.elementary.settings-daemon.graphics").reset ("app-gpu");
+    new Settings ("org.orbylis.settings-daemon.graphics").reset ("app-gpu");
 }
 
 void tear_down_choices (void* fixture) {

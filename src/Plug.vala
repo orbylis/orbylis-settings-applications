@@ -43,10 +43,10 @@ public class Applications.Plug : Switchboard.Plug {
 
         Object (
             category: Category.PERSONAL,
-            code_name: "com.oculusdesktop.settings.applications",
+            code_name: "org.orbylis.settings.applications",
             description: _("Manage default apps, startup apps, app permissions, and software sources"),
             display_name: _("Applications"),
-            icon: "com.oculusdesktop.settings.applications",
+            icon: "org.orbylis.settings.applications",
             supported_settings: settings
         );
     }
@@ -71,9 +71,9 @@ public class Applications.Plug : Switchboard.Plug {
                 resize_start_child = false
             };
 
-            var sss = SettingsSchemaSource.get_default ().lookup ("io.elementary.settings", true);
+            var sss = SettingsSchemaSource.get_default ().lookup ("org.orbylis.settings", true);
             if (sss != null && sss.has_key ("sidebar-position")) {
-                var settings = new Settings ("io.elementary.settings");
+                var settings = new Settings ("org.orbylis.settings");
                 settings.bind ("sidebar-position", paned, "position", DEFAULT);
             }
         }

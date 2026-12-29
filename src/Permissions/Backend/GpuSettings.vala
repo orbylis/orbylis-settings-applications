@@ -1,16 +1,16 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2025 Oculus Desktop
+ * SPDX-FileCopyrightText: 2025 Orbylis Desktop
  */
 
 /**
  * The graphics card each app should run on, chosen per app and separately for "plugged in" and "on battery".
  * Choices are "default" (follow the app's own PrefersNonDefaultGPU), "integrated" or "discrete" and are stored in
- * the io.elementary.settings-daemon.graphics schema, which the dock and the Applications menu read when they launch
+ * the org.orbylis.settings-daemon.graphics schema, which the dock and the Applications menu read when they launch
  * an app. Only available on computers with more than one graphics card (switcheroo-control reports HasDualGpu).
  */
 public class Permissions.Backend.GpuSettings : GLib.Object {
-    private const string SCHEMA_ID = "io.elementary.settings-daemon.graphics";
+    private const string SCHEMA_ID = "org.orbylis.settings-daemon.graphics";
 
     private static GpuSettings? instance = null;
     public static unowned GpuSettings get_default () {
@@ -35,7 +35,7 @@ public class Permissions.Backend.GpuSettings : GLib.Object {
 
     private GpuSettings () {}
 
-    private const string STATUS_PATH = "/run/oculus/gpu-mode.json";
+    private const string STATUS_PATH = "/run/orbylis/gpu-mode.json";
     // Set by tests to use a file of their own
     public static string? status_path;
     private bool dual_gpu = false;

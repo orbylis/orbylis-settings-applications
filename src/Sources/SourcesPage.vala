@@ -1,25 +1,25 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
- * SPDX-FileCopyrightText: 2026 Oculus Desktop Project
+ * SPDX-FileCopyrightText: 2026 Orbylis Desktop Project
  */
 
 /*
- * Oculus Desktop: manage where Software finds apps. The system-wide Flatpak remotes: Oculus Apps (preinstalled), and
- * Fedora Flatpaks, Flathub and FlatPark, which ship as definitions in /usr/share/oculus/remotes/ and are only added when
+ * Orbylis Desktop: manage where Software finds apps. The system-wide Flatpak remotes: Orbylis Apps (preinstalled), and
+ * Fedora Flatpaks, Flathub and FlatPark, which ship as definitions in /usr/share/orbylis/remotes/ and are only added when
  * switched on here (or in Onboarding). Fedora, Flathub (filtered) and FlatPark hide the apps the image ships as RPMs
- * (/usr/share/oculus/filters/in-image-apps.filter); Flathub (all apps) doesn't. When an app is in several sources, Oculus
+ * (/usr/share/orbylis/filters/in-image-apps.filter); Flathub (all apps) doesn't. When an app is in several sources, Orbylis
  * wins, then Fedora, then Flathub, then FlatPark. Also lists other system remotes (for example from a .flatpakref file),
  * and the apps hidden in Software. (Extra Codecs is a stub app in Software, and is offered in Onboarding.) Changes ask an administrator to authenticate.
  */
 public class SoftwareSources.Plug : Switchboard.SettingsPage {
-    private const string DEFINITIONS_DIR = "/usr/share/oculus/remotes";
-    private const string FILTER_PATH = "/usr/share/oculus/filters/in-image-apps.filter";
+    private const string DEFINITIONS_DIR = "/usr/share/orbylis/remotes";
+    private const string FILTER_PATH = "/usr/share/orbylis/filters/in-image-apps.filter";
     // Set by tests to use definitions of their own
     public static string? definitions_dir;
     public static string? filter_path;
 
     // Source ids; "flathub" and "flathub-all" are the same remote, with and without the filter
-    private const string OCULUS = "oculus";
+    private const string ORBYLIS = "orbylis";
     private const string FEDORA = "fedora";
     private const string FLATHUB_FILTERED = "flathub";
     private const string FLATHUB_ALL = "flathub-all";
@@ -48,21 +48,21 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
 
     construct {
         rows = new Gee.ArrayList<SourceRow> ();
-        var os_name = Environment.get_os_info ("NAME") ?? "Oculus Desktop";
+        var os_name = Environment.get_os_info ("NAME") ?? "Orbylis Desktop";
 
         sources_list = new Gtk.ListBox () {
             selection_mode = NONE
         };
         sources_list.add_css_class (Granite.STYLE_CLASS_RICH_LIST);
 
-        add_source (OCULUS, "com.oculusdesktop.software", _("Oculus Apps"),
+        add_source (ORBYLIS, "org.orbylis.software", _("Orbylis Apps"),
             _("Apps built and tested for %s.").printf (os_name), false);
-        add_source (FEDORA, "oculus-source-fedora", _("Fedora Flatpaks"), _("Apps built and signed by the Fedora Project."), false);
-        add_source (FLATHUB_FILTERED, "oculus-source-flathub", _("Flathub (filtered)"),
+        add_source (FEDORA, "orbylis-source-fedora", _("Fedora Flatpaks"), _("Apps built and signed by the Fedora Project."), false);
+        add_source (FLATHUB_FILTERED, "orbylis-source-flathub", _("Flathub (filtered)"),
             _("Flathub apps, minus ones %s already includes.").printf (os_name), false);
-        add_source (FLATHUB_ALL, "oculus-source-flathub", _("Flathub (all apps)"),
+        add_source (FLATHUB_ALL, "orbylis-source-flathub", _("Flathub (all apps)"),
             _("Everything on Flathub, including apps that aren't reviewed by %s.").printf (os_name), false);
-        add_source (FLATPARK, "oculus-source-flatpark", _("FlatPark"),
+        add_source (FLATPARK, "orbylis-source-flatpark", _("FlatPark"),
             _("Community catalog of vendor apps such as Chrome and Visual Studio Code, downloaded from the vendor's servers."), false);
 
         // Everything else: remotes added from a .flatpakrepo or .flatpakref file, or on the command line, for the whole
@@ -85,7 +85,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
         }
 
         warning_label = new Gtk.Label (
-            _("Apps from sources other than Oculus Apps aren't reviewed or supported by %s. Many are proprietary, and some are listed without their developer's approval. Software shows where each app comes from.").printf (os_name)
+            _("Apps from sources other than Orbylis Apps aren't reviewed or supported by %s. Many are proprietary, and some are listed without their developer's approval. Software shows where each app comes from.").printf (os_name)
         ) {
             wrap = true,
             xalign = 0,
@@ -149,9 +149,9 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
             connect_row (row);
         }
 
-        var schema = SettingsSchemaSource.get_default ().lookup ("io.elementary.appcenter.settings", true);
+        var schema = SettingsSchemaSource.get_default ().lookup ("org.orbylis.appcenter.settings", true);
         if (schema != null && schema.has_key ("hidden-apps")) {
-            appcenter_settings = new Settings ("io.elementary.appcenter.settings");
+            appcenter_settings = new Settings ("org.orbylis.appcenter.settings");
             appcenter_settings.changed["hidden-apps"].connect (refresh_hidden);
         }
         refresh_hidden ();
@@ -161,7 +161,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
 
     private void add_source (string id, string icon, string title, string subtitle, bool removable) {
         // A shipped source only appears when the image has its definition (or it is already configured)
-        if (id != OCULUS) {
+        if (id != ORBYLIS) {
             var remote = remote_name (id);
             if (!FileUtils.test (definition_path (remote), FileTest.EXISTS) && !remote_exists (remote)) {
                 return;
@@ -216,7 +216,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     }
 
     private static bool is_known_remote (string name) {
-        return name == "oculus" || name == "fedora" || name == "flathub" || name == "flatpark";
+        return name == "orbylis" || name == "fedora" || name == "flathub" || name == "flatpark";
     }
 
     private static string remote_name (string id) {
@@ -227,10 +227,10 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
         return Path.build_filename (definitions_dir ?? DEFINITIONS_DIR, remote + ".flatpakrepo");
     }
 
-    // Higher wins when the same app is in several remotes: Oculus (Flatpak's default of 1), Fedora, Flathub, FlatPark
+    // Higher wins when the same app is in several remotes: Orbylis (Flatpak's default of 1), Fedora, Flathub, FlatPark
     private static int priority (string id) {
         switch (id) {
-            case OCULUS:
+            case ORBYLIS:
                 return 1;
             case FEDORA:
                 return 0;
@@ -242,7 +242,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     }
 
     private static bool uses_filter (string id) {
-        return id != OCULUS && id != FLATHUB_ALL;
+        return id != ORBYLIS && id != FLATHUB_ALL;
     }
 
     private static Flatpak.Remote? find_remote (Flatpak.Installation installation, string name) {
@@ -590,8 +590,8 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     private async RemovalPlan? confirm_removal (SourceRow row, bool deleting) {
         var plan = new RemovalPlan ();
 
-        // Disabling the Oculus remote or one of the user's own remotes keeps what is installed
-        if (!deleting && (row.id == OCULUS || row.removable)) {
+        // Disabling the Orbylis remote or one of the user's own remotes keeps what is installed
+        if (!deleting && (row.id == ORBYLIS || row.removable)) {
             return plan;
         }
 
@@ -709,8 +709,8 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
                     return;
                 }
 
-                if (name == "oculus" || removable) {
-                    // The Oculus remote is part of the image, and the user's own remotes have a delete button, so
+                if (name == "orbylis" || removable) {
+                    // The Orbylis remote is part of the image, and the user's own remotes have a delete button, so
                     // they are disabled, not removed
                     remote.set_disabled (true);
                     installation.modify_remote (remote, null);
@@ -761,7 +761,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     // The definitions of Flathub and FlatPark carry a signing key, but libflatpak doesn't turn verification on from it.
     // Without gpg-verify an unprivileged user can't pull from the remote, so refreshing its catalog fails.
     private static void apply_gpg_verify (Flatpak.Remote remote, string id) {
-        if (id != OCULUS && id != FEDORA) {
+        if (id != ORBYLIS && id != FEDORA) {
             remote.set_gpg_verify (true);
         }
     }
@@ -769,7 +769,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     private static void apply_filter (Flatpak.Remote remote, string id) {
         if (uses_filter (id) && FileUtils.test (filter_path ?? FILTER_PATH, FileTest.EXISTS)) {
             remote.set_filter (filter_path ?? FILTER_PATH);
-        } else if (id != OCULUS) {
+        } else if (id != ORBYLIS) {
             remote.set_filter ("");
         }
     }
@@ -804,7 +804,7 @@ public class SoftwareSources.Plug : Switchboard.SettingsPage {
     private void update_warning () {
         var shown = false;
         foreach (var row in rows) {
-            if (row.id != OCULUS && row.toggle.active) {
+            if (row.id != ORBYLIS && row.toggle.active) {
                 shown = true;
             }
         }
