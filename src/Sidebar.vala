@@ -50,11 +50,15 @@ public class Applications.Sidebar : Gtk.Box {
             tooltip_text = _("Search Apps")
         };
 
-        var headerbar = new Adw.HeaderBar () {
-            show_end_title_buttons = false,
-            show_title = false
+        search_toggle.halign = END;
+        search_toggle.hexpand = true;
+
+        var search_row = new Gtk.Box (HORIZONTAL, 0) {
+            margin_top = 6,
+            margin_start = 6,
+            margin_end = 6
         };
-        headerbar.pack_end (search_toggle);
+        search_row.append (search_toggle);
 
         listbox = new Gtk.ListBox () {
             vexpand = true,
@@ -77,7 +81,7 @@ public class Applications.Sidebar : Gtk.Box {
             content = scrolled_window,
             top_bar_style = FLAT,
         };
-        toolbarview.add_top_bar (headerbar);
+        toolbarview.add_top_bar (search_row);
         toolbarview.add_top_bar (search_revealer);
 
         append (toolbarview);
